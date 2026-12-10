@@ -64,9 +64,10 @@ a developer machine. A file path carries no shell metacharacters, so with `-F` n
 message can reach a shell — and multi-paragraph bodies, quotes and trailers survive with no
 escaping.
 
-- **Create the message file with your file-write tool** — never `echo "..." > msg.txt` and never an
-  unquoted heredoc. Both put the identical prose back into a shell argument one layer up, which is
-  where this hazard silently returns.
+- **Create the message file with your file-write tool** — never `echo "..." > msg.txt` and never a
+  heredoc of any kind. Both put the identical prose back into a shell argument one layer up, which is
+  where this hazard silently returns: an unquoted heredoc substitutes like double quotes, and a
+  quoted one closes early at any line of the prose equal to its delimiter.
 - Messages are plain English: what changed and why. No code, no shell commands, no backticks, no
   markup.
 - The same applies to any long prose on a command line — prefer `gh pr create --body-file` and
@@ -82,7 +83,7 @@ escaping.
 - **`recursionLimit`** is set to `64` in `server/index.ts` (gaunt-sloth's default is 1000). It caps the agent's super-steps per run so a stuck embodied loop fails fast and visibly instead of grinding ~1000 local inferences. Plumbed through gaunt-sloth's `GthConfig.recursionLimit` → `getNewRunnableConfig(recursionLimit)` → the AG-UI run config.
 - The agent's behavioural prompt lives in `system-prompt.md` at the repo root (the operating mindset, calibration sequence, distance-sensor caveats). Update there, not in code, when changing how the agent thinks. It's loaded via gaunt-sloth's configurable `prompts.guidelines` slot (set in `server/index.ts`), overridable per profile with `systemPromptPath`.
 - The motion-summarization prompt lives in `summarization-prompt.md` at the repo root (what each compressed history must carry forward — objective, calibration outcomes, action log, findings). Overridable per profile with `summaryPromptPath`. `src/agent/motionSummarizationMiddleware.ts` keeps an identical `DEFAULT_SUMMARY_PROMPT` as a fallback for when the file is absent — keep the two in sync.
-- Briefs in `_briefs/` describe planned/completed work. `01-*` documented the `capture_image` interrupt/resume flow; `02-*` documented the motion-tool auto-capture and summarization work that this AGENTS.md describes; `03-*` reviewed the agentic loop (termination, exits, memory durability) and motivated `finish_task`, the shared `motionLog`, forced tool choice, and the `recursionLimit` cap.
+- Briefs in `_briefs/` describe planned/completed work. `01-*` documented the `capture_image` interrupt/resume flow; `02-*` documented the motion-tool auto-capture and summarization work that this AGENTS.md describes; `03-*` reviewed the agentic loop (termination, exits, memory durability) and motivated `finish_task`, the shared `motionLog`, and the `recursionLimit` cap.
 - **Robot preset selection (RC-1)**: server-side, set `robot: { preset: 'ACEBOTT-QD021' }` in a `pukeko.config.ts` profile or override with `ROBOT_PRESET=<id>`; client-side (Vite build), set `VITE_ROBOT_PRESET=<id>`. Both independently default to `ACEBOTT-QD021`; there's no runtime check that they agree — if they ever disagree the browser would register a different tool set than the server expects. That's a known seam for GS2-10 (cross-repo config unification) to reconcile, not something this increment enforces. See `src/agent/robotPresets/`.
 
 ## Tests
